@@ -6,11 +6,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "vars": {
-    "PUBLIC_BASE_URL": "https://TU_USUARIO.github.io/TU_REPOSITORIO/"
+    "PUBLIC_BASE_URL": "https://chokozzy.github.io/SecretSanta/"
   },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "intercambio-familiar",
-    "database_id": "REEMPLAZAR_CON_DATABASE_ID"
+    "database_id": "36098f55-5eaf-4fba-9cf9-613053f8587b"
   }]
 }
