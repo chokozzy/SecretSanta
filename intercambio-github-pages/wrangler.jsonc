@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "intercambio-familiar-api",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "PUBLIC_BASE_URL": "https://TU_USUARIO.github.io/TU_REPOSITORIO/"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "intercambio-familiar",
+    "database_id": "REEMPLAZAR_CON_DATABASE_ID"
+  }]
+}

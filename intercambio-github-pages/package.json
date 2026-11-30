@@ -1,0 +1,18 @@
+{
+  "name": "intercambio-familiar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test",
+    "build:pages": "node scripts/build-pages.mjs",
+    "dev:worker": "wrangler dev",
+    "deploy:worker": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}
