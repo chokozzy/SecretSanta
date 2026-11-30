@@ -32,7 +32,7 @@ jobs:
       - run: npm test
       - name: Generar sitio estático (sin secretos)
         env:
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://intercambio-familiar-api.aguschokozzy.workers.dev' }}
         run: npm run build:pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
