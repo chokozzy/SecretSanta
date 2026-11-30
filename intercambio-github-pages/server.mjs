@@ -6,10 +6,10 @@ import { createApi } from './api.mjs';
 import { openStore } from './store.mjs';
 const store = await openStore();
 const handle = createApi({ store, organizerSecret: await organizerKey(), publicBaseUrl: process.env.PUBLIC_BASE_URL || null });
-const assets = new Map([['/config.mjs', ['config.mjs', 'text/javascript; charset=utf-8']], ['/import.mjs', ['import.mjs', 'text/javascript; charset=utf-8']], ['/', ['index.html', 'text/html; charset=utf-8']], ['/app.js', ['app.js', 'text/javascript; charset=utf-8']], ['/share.mjs', ['share.mjs', 'text/javascript; charset=utf-8']], ['/style.css', ['style.css', 'text/css; charset=utf-8']]]);
+const assets = new Map([['/config.mjs', ['config.mjs', 'text/javascript; charset=utf-8']], ['/import.mjs', ['import.mjs', 'text/javascript; charset=utf-8']], ['/', ['index.html', 'text/html; charset=utf-8']], ['/app.js', ['app.js', 'text/javascript; charset=utf-8']], ['/share.mjs', ['share.mjs', 'text/javascript; charset=utf-8']], ['/style.css', ['style.css', 'text/css; charset=utf-8']], ['/fonts/dm-sans-latin-wght-normal.woff2', ['fonts/dm-sans-latin-wght-normal.woff2', 'font/woff2']], ['/fonts/manrope-latin-wght-normal.woff2', ['fonts/manrope-latin-wght-normal.woff2', 'font/woff2']]]);
 const server = http.createServer(async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'");
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
     if (req.method === 'GET' && assets.has(url.pathname)) {

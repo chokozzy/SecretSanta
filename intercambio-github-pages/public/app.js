@@ -7,7 +7,16 @@ const participants = [];
 let invitations = [];
 let revealed = false;
 const params = new URLSearchParams(location.hash.slice(1));
-const ownerAccess = params.get('organizer');
+// La clave del organizador se toma una vez del enlace y se quita de la URL al instante:
+// queda solo en esta pestaña (sessionStorage), no en el historial, marcadores ni capturas.
+const OWNER_KEY = 'organizer-access';
+function storedOwner() { try { return sessionStorage.getItem(OWNER_KEY); } catch { return null; } }
+if (params.has('organizer')) {
+  try { sessionStorage.setItem(OWNER_KEY, params.get('organizer')); } catch {}
+  const rest = new URLSearchParams(params); rest.delete('organizer');
+  history.replaceState(null, '', location.pathname + location.search + (rest.toString() ? '#' + rest : ''));
+}
+const ownerAccess = params.has('invite') ? null : (params.get('organizer') || storedOwner());
 const exchangeAccess = params.get('exchange') || params.get('admin');
 const mode = params.has('invite') ? 'invite' : ownerAccess ? 'owner' : exchangeAccess ? 'admin' : 'welcome';
 const access = params.get('invite') || exchangeAccess || ownerAccess;
@@ -18,7 +27,7 @@ function status(message = '') { $('status').textContent = message; }
 async function api(path, options = {}) {
   const response = await fetch(config.apiBaseUrl ? config.apiBaseUrl.replace(/\/$/,'') + path : path, { ...options, headers: { 'Content-Type': 'application/json', ...(access ? { Authorization: `Bearer ${access}` } : {}), ...options.headers }, cache: 'no-store' });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
+  if (!response.ok) throw Object.assign(new Error(data.error || 'No se pudo completar la solicitud.'), { status: response.status });
   return data;
 }
 function show(section) {
@@ -80,7 +89,7 @@ async function copyLink(value, button) {
 function renderInvites(data) {
   $('exchange-family').textContent = data.familyName; document.title = `${data.familyName} · Entre nosotros`;
   panelData = data; invitations = data.invitations; show('organizer');
-  if (ownerAccess) { $('new-exchange').hidden = false; $('new-exchange').href = siteLink(appBaseUrl, `organizer=${encodeURIComponent(ownerAccess)}`); }
+  if (ownerAccess) { $('new-exchange').hidden = false; $('new-exchange').href = siteLink(appBaseUrl, 'nuevo'); }
   const base = data.publicBaseUrl || appBaseUrl;
   const canShare = Boolean(publicOrigin(base));
   $('validation').textContent = data.valid ? `✓ Sorteo válido: ${invitations.length} personas dan y reciben una vez, sin autoasignaciones.` : 'No se pudo validar el sorteo. No compartas estas invitaciones.';
@@ -154,7 +163,7 @@ $('create').onclick = async () => {
     // Reuse the same key after a network failure: a retry cannot create a different draw.
     const key = $('create').dataset.key ||= crypto.randomUUID();
     const result = await api('/api/exchanges', { method: 'POST', headers: { 'Idempotency-Key': key, ...ownerHeaders() }, body: JSON.stringify({ participants, familyName: $('family-name').value }) });
-    location.hash = `organizer=${encodeURIComponent(ownerAccess)}&exchange=${result.token}`; location.reload();
+    location.hash = `exchange=${result.token}`; location.reload();
   } catch (error) { status(error.message); $('create').disabled = false; }
   finally { $('family-name').disabled = false; $('bulk-list').disabled = false; $('review-list').disabled = false; $('name').disabled = false; $('phone').disabled = false; document.querySelector('.add').disabled = false; document.querySelectorAll('.remove').forEach(b => { b.disabled = false; }); }
 };
@@ -178,14 +187,17 @@ async function init() {
       $('history-list').replaceChildren(...data.exchanges.map(item => {
         const row = document.createElement('li'); const link = document.createElement('a');
         link.textContent = `${item.familyName} · ${item.names.length} participantes: ${item.names.slice(0, 3).join(', ')}${item.names.length > 3 ? '…' : ''}`;
-        link.href = siteLink(appBaseUrl, `organizer=${encodeURIComponent(ownerAccess)}&exchange=${item.token}`); row.append(link); return row;
+        link.href = siteLink(appBaseUrl, `exchange=${item.token}`); row.append(link); return row;
       }));
       if (exchangeAccess) renderInvites(await api('/api/exchange'));
       else show('setup');
     } else if (mode === 'admin') renderInvites(await api('/api/exchange'));
     else { const data = await api('/api/invitation'); $('participant-family').textContent = data.familyName; document.title = `${data.familyName} · Entre nosotros`; $('greeting').textContent = `Hola, ${data.name}.`; show('participant'); }
     status();
-  } catch (error) { show('welcome'); status(error.message); }
+  } catch (error) {
+    if (mode === 'owner' && error.status === 403) { try { sessionStorage.removeItem(OWNER_KEY); } catch {} }
+    show('welcome'); status(error.message);
+  }
 }
 init();
 // Invitation links also work when opened in the same tab as another exchange.

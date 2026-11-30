@@ -16,9 +16,12 @@ test('paquete estático de Pages incluye solo pantallas y URL pública de la API
   try {
     const api='https://intercambio-api.usuario.workers.dev';
     await buildPages(api,output);
-    const files=await readdir(dir); assert.deepEqual(files.sort(),['.nojekyll','app.js','config.mjs','import.mjs','index.html','share.mjs','style.css'].sort());
+    const files=await readdir(dir); assert.deepEqual(files.sort(),['.nojekyll','app.js','config.mjs','fonts','import.mjs','index.html','share.mjs','style.css'].sort());
     const config=await readFile(join(dir,'config.mjs'),'utf8'); assert.ok(config.includes(api)); assert.ok(!config.includes('ORGANIZER_KEY'));
     const html=await readFile(join(dir,'index.html'),'utf8'); assert.ok(html.includes('href="./style.css"')); assert.ok(html.includes('src="./app.js"'));
+    assert.ok(html.includes("connect-src 'self' https://intercambio-api.usuario.workers.dev;"),'CSP debe permitir solo el origen de la API');
+    assert.ok(html.includes('noindex')); assert.ok(!html.includes('googleapis'));
+    const css=await readFile(join(dir,'style.css'),'utf8'); assert.ok(!/https?:\/\//.test(css),'sin recursos de terceros');
     for(const value of ['', 'http://localhost:3000', api+'?secret=x', 'https://user:password@example.com']) await assert.rejects(()=>buildPages(value,output));
   } finally {await rm(dir,{recursive:true,force:true});}
 });

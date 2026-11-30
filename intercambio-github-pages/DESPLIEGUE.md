@@ -7,7 +7,7 @@ El sitio usa GitHub Pages para las pantallas, un Worker para sortear y verificar
 ## 1. Preparar GitHub
 
 1. Crea un repositorio en GitHub, con rama `main`. Para usar Pages con GitHub Free puedes utilizar un repositorio público.
-2. Descomprime el ZIP y sube su contenido a la raíz: `.github/`, `public/`, `cloudflare/` y los demás archivos. No subas únicamente el ZIP. Las carpetas con punto pueden estar ocultas en el explorador; usa Git o activa su visualización.
+2. El código vive en la carpeta `intercambio-github-pages/`. En la **raíz** del repositorio deben estar `.gitignore` y `.github/workflows/pages.yml` (el workflow ya trabaja dentro de esa carpeta). Usa Git para subirlos: la subida desde la web suele omitir las carpetas y archivos que empiezan con punto. Los comandos de `npm`/`wrangler` de esta guía se ejecutan dentro de `intercambio-github-pages/`.
 3. En **Settings → Pages → Build and deployment**, selecciona **GitHub Actions**.
 4. Tu dirección habitual será `https://TU_USUARIO.github.io/TU_REPOSITORIO/`. Conserva la ruta del repositorio y la barra final.
 
@@ -92,6 +92,22 @@ Los cambios del backend requieren ejecutar de nuevo `npx wrangler deploy`. No ne
 4. Copia una invitación individual y ábrela en otro dispositivo. Debe mostrar la familia y permitir descubrir solo su asignación; no debe permitir sortear ni cargar listas.
 5. Recarga y comprueba que los resultados sigan iguales y las marcas de enviado se conserven.
 6. Prueba WhatsApp con un número tuyo antes de usar los números de tu familia. El mensaje debe incluir solo la invitación individual, sin revelar la asignación ni el acceso del organizador.
+
+## Seguridad del enlace del organizador
+
+Al abrir `#organizer=TU_CLAVE`, la app guarda la clave solo en esa pestaña y la **borra de la URL** de inmediato, para que no quede en el historial, marcadores ni capturas. Si cierras la pestaña, vuelve a abrir el enlace con la clave. Aun así, no lo abras en dispositivos compartidos. Si crees que se filtró, cámbiala con `npx wrangler secret put ORGANIZER_KEY`.
+
+El enlace de organización de cada intercambio (`#exchange=…` o `#admin=…`) permite ver todos los teléfonos y asignaciones: trátalo como contraseña.
+
+## Borrar los datos al terminar
+
+Cuando termine el intercambio, borra nombres, teléfonos y asignaciones de D1:
+
+```sh
+npm run db:purge
+```
+
+Es irreversible. Haz antes una copia privada si la necesitas.
 
 ## Inactividad, límites y copias
 

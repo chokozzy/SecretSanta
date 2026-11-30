@@ -7,7 +7,8 @@
     "test": "node --test",
     "build:pages": "node scripts/build-pages.mjs",
     "dev:worker": "wrangler dev",
-    "deploy:worker": "wrangler deploy"
+    "deploy:worker": "wrangler deploy",
+    "db:purge": "wrangler d1 execute intercambio-familiar --remote --command \"DELETE FROM deliveries; DELETE FROM exchanges;\""
   },
   "engines": {
     "node": ">=22.18"

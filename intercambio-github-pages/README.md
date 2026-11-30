@@ -12,7 +12,7 @@ Este proyecto está preparado para **GitHub Pages + Cloudflare Workers y D1**:
 
 **Empieza por [DESPLIEGUE.md](DESPLIEGUE.md).** Subir los archivos a GitHub no crea ni configura Cloudflare automáticamente. No se ha publicado este proyecto en Internet ni se ha conectado a una base D1 real.
 
-El ZIP es de código fuente: descomprímelo y sube su contenido al repositorio, incluidos `.github/` y `.gitignore`. No subas únicamente el ZIP. Las pantallas, por sí solas, no pueden sortear ni guardar datos sin la API de Cloudflare configurada.
+El ZIP es de código fuente: descomprímelo y sube su contenido al repositorio, incluidos `.github/` y `.gitignore` en la raíz del repositorio (fuera de esta carpeta). No subas únicamente el ZIP. Las pantallas, por sí solas, no pueden sortear ni guardar datos sin la API de Cloudflare configurada.
 
 ## Flujo del organizador
 
