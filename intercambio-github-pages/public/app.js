@@ -183,7 +183,7 @@ async function init() {
   try {
     if (mode === 'owner') {
       const data = await api('/api/organizer', { headers: ownerHeaders() });
-      $('history').hidden = data.exchanges.length === 0;
+      $('history').hidden = data.exchanges.length === 0; $('history').open = data.exchanges.length > 0;
       $('history-list').replaceChildren(...data.exchanges.map(item => {
         const row = document.createElement('li'); const link = document.createElement('a');
         link.textContent = `${item.familyName} · ${item.names.length} participantes: ${item.names.slice(0, 3).join(', ')}${item.names.length > 3 ? '…' : ''}`;
